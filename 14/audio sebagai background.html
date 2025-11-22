@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Background Audio — Demo</title>
+  <style>
+    /* Full-page background with a subtle overlay */
+    :root{--accent: rgba(255,255,255,0.95)}
+    html,body{height:100%;margin:0;font-family:system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    .bg{
+      position:fixed;inset:0;background:linear-gradient(120deg,#0f172a 0%, #08203a 60%);
+      display:grid;place-items:center;color:var(--accent);
+      overflow:hidden
+    }
+    .card{
+      width:min(980px,94%);max-width:1100px;padding:28px;border-radius:18px;
+      backdrop-filter: blur(8px) saturate(1.1);
+      background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);display:flex;gap:20px;align-items:center;
+      flex-wrap:wrap
+    }
+    .title{flex:1;min-width:220px}
+    h1{margin:0;font-size:clamp(18px,3.2vw,34px)}
+    p{opacity:.85;margin:8px 0 0}
+
+    /* Player controls */
+    .controls{display:flex;gap:10px;align-items:center}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.12);color:var(--accent);padding:10px 14px;border-radius:10px;cursor:pointer}
+    button:active{transform:translateY(1px)}
+    .btn-primary{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16)}
+    input[type=range]{width:160px}
+
+    /* Small helper */
+    .small{font-size:13px;opacity:.9}
+
+    /* Floating particle animation (subtle) */
+    .particle{position:absolute;width:260px;height:260px;border-radius:50%;filter:blur(40px);opacity:0.06}
+    .p1{background:radial-gradient(circle at 30% 30%, #6ee7b7, transparent 35%);left:-10%;top:10%}
+    .p2{background:radial-gradient(circle at 30% 30%, #60a5fa, transparent 35%);right:-8%;bottom:-6%}
+
+    /* Accessibility focus */
+    button:focus, input:focus{outline:3px solid rgba(99,102,241,0.22);outline-offset:3px}
+
+    @media (max-width:520px){.controls{flex-direction:column;align-items:flex-start}input[type=range]{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="bg" role="application">
+    <div class="particle p1" aria-hidden></div>
+    <div class="particle p2" aria-hidden></div>
+
+    <div class="card" role="region" aria-label="Background audio player">
+      <div class="title">
+        <h1>Musik Latar (Background Audio)</h1>
+        <p class="small">Contoh halaman yang memutar audio di latar. Autoplay dapat diblokir oleh browser — klik tombol play jika perlu.</p>
+        <p class="small">Ganti sumber audio pada tag &lt;audio&gt; atau gunakan file lokal.</p>
+      </div>
+
+      <div class="controls" aria-hidden="false">
+        <!-- tombol kontrol utama -->
+        <button id="playBtn" class="btn-primary" aria-pressed="false">Play</button>
+        <button id="pauseBtn" aria-pressed="false">Pause</button>
+        <button id="muteBtn" aria-pressed="false">Mute</button>
+
+        <label for="volume" class="small" style="margin-left:8px">Vol</label>
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Volume">
+
+        <label for="loop" class="small" style="margin-left:8px">Loop</label>
+        <input id="loop" type="checkbox" aria-label="Loop audio">
+
+        <div style="min-width:12px"></div>
+        <div class="small" id="status">Status: stopped</div>
+      </div>
+
+      <!-- audio element (no visible native controls) -->
+      <audio id="bgAudio" preload="auto" crossorigin="anonymous">
+        <!-- Contoh sumber (ganti dengan URL file Anda atau path lokal) -->
+        <source src="https://cdn.jsdelivr.net/gh/anars/blank-audio/250-milliseconds-of-silence.mp3" type="audio/mpeg">
+        <source src="audio/sample.ogg" type="audio/ogg">
+        Browser Anda tidak mendukung pemutaran audio.
+      </audio>
+    </div>
+  </div>
+
+  <script>
+    // Elemen
+    const audio = document.getElementById('bgAudio');
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const vol = document.getElementById('volume');
+    const loop = document.getElementById('loop');
+    const status = document.getElementById('status');
+
+    // Set default volume
+    audio.volume = parseFloat(vol.value);
+
+    // State helpers
+    function updateStatus(){
+      status.textContent = 'Status: ' + (audio.paused ? (audio.currentTime>0 ? 'paused' : 'stopped') : 'playing');
+      playBtn.setAttribute('aria-pressed', String(!audio.paused));
+      pauseBtn.setAttribute('aria-pressed', String(audio.paused && audio.currentTime>0));
+      muteBtn.setAttribute('aria-pressed', String(audio.muted));
+    }
+
+    // Play with user gesture fallback (many browsers block autoplay)
+    playBtn.addEventListener('click', async ()=>{
+      try{
+        await audio.play();
+      }catch(e){
+        // Jika autoplay diblokir, coba lagi setelah interaksi — ini adalah aksi dari klik
+        console.warn('Play blocked or failed:', e);
+      }
+      updateStatus();
+    });
+
+    pauseBtn.addEventListener('click', ()=>{
+      audio.pause();
+      updateStatus();
+    });
+
+    muteBtn.addEventListener('click', ()=>{
+      audio.muted = !audio.muted;
+      muteBtn.textContent = audio.muted ? 'Unmute' : 'Mute';
+      updateStatus();
+    });
+
+    vol.addEventListener('input', ()=>{
+      audio.volume = parseFloat(vol.value);
+      if(audio.volume>0 && audio.muted){audio.muted = false; muteBtn.textContent = 'Mute'}
+      updateStatus();
+    });
+
+    loop.addEventListener('change', ()=>{ audio.loop = loop.checked });
+
+    // Update status on audio events
+    ['play','pause','ended','volumechange'].forEach(ev => audio.addEventListener(ev, updateStatus));
+
+    // Optional: coba autoplay sekali (may be blocked). We still set status correctly.
+    audio.play().then(()=>updateStatus()).catch(()=>updateStatus());
+
+    // Accessibility: allow space/enter to toggle play on focused play button
+    playBtn.addEventListener('keydown', (e)=>{ if((e.key==='Enter'||e.key===' ') ){ e.preventDefault(); playBtn.click(); } });
+
+  </script>
+</body>
+</html>

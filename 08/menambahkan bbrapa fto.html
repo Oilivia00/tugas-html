@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Galeri Foto - Baris Sejajar</title>
+<style>
+  :root{
+    --gap: 16px;
+    --card-radius: 8px;
+  }
+
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: #fafafa;
+    color: #111;
+    padding: 32px;
+  }
+
+  h1{
+    text-align:center;
+    margin-bottom:20px;
+    font-size:1.6rem;
+  }
+
+  /* Grid container: akan menyesuaikan jumlah kolom menurut lebar layar */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* default 3 kolom */
+    gap: var(--gap);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* kartu gambar */
+  .photo-card{
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--card-radius);
+    background: #ddd;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  }
+
+  /* gambar memenuhi kontainer tanpa distorsi */
+  .photo-card img{
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* efek hover */
+  .photo-card:hover img{
+    transform: scale(1.06);
+  }
+
+  /* caption overlay (opsional) */
+  .caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 12px;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.5) 100%);
+    color: #fff;
+    font-size: 0.95rem;
+    backdrop-filter: blur(2px);
+  }
+
+  /* responsive breakpoints */
+  @media (max-width: 900px){
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .photo-card img { height: 200px; }
+  }
+
+  @media (max-width: 520px){
+    .gallery { grid-template-columns: 1fr; }
+    .photo-card img { height: 160px; }
+    body { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Galeri Foto — Baris Sejajar</h1>
+
+<div class="gallery">
+  <figure class="photo-card">
+    <img src="https://picsum.photos/id/1015/800/600" alt="Foto 1" loading="lazy">
+    <figcaption class="caption">Caption Foto 1</figcaption>
+  </figure>
+
+  <figure class="photo-card">
+    <img src="https://picsum.photos/id/1016/800/600" alt="Foto 2" loading="lazy">
+    <figcaption class="caption">Caption Foto 2</figcaption>
+  </figure>
+
+  <figure class="photo-card">
+    <img src="https://picsum.photos/id/1021/800/600" alt="Foto 3" loading="lazy">
+    <figcaption class="caption">Caption Foto 3</figcaption>
+  </figure>
+
+  <figure class="photo-card">
+    <img src="https://picsum.photos/id/1025/800/600" alt="Foto 4" loading="lazy">
+    <figcaption class="caption">Caption Foto 4</figcaption>
+  </figure>
+
+  <figure class="photo-card">
+    <img src="https://picsum.photos/id/1035/800/600" alt="Foto 5" loading="lazy">
+    <figcaption class="caption">Caption Foto 5</figcaption>
+  </figure>
+
+  <figure class="photo-card">
+    <img src="https://picsum.photos/id/1043/800/600" alt="Foto 6" loading="lazy">
+    <figcaption class="caption">Caption Foto 6</figcaption>
+  </figure>
+</div>
+
+</body>
+</html>
